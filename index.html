@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v105</title>
+<title>Paramount CRM v106</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v105<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v106<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -90,6 +90,9 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
   <div class="meta">Inme jo party hai, staff uska folder badal / delete nahi kar sakta (badlega to Sync par wapas aa jayegi). Inquiry, Phone nahi utha, Baat chal rahi, Visit aa gayi — dono ke liye barabar. Hamesha ke liye delete sirf aap.</div>
   <div id="lockBox" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px"></div>
   <div class="btns"><button class="p" id="bSaveLock">🔒 Save karo</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <h2>🔍 Ek jaisi party</h2>
+  <div class="btns"><button class="p" id="bDups">🔍 Ek jaisi party dhundo</button></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h2>Backup</h2>
   <div class="btns"><button class="p" id="bExport">⬇ Export (backup file)</button>
@@ -221,8 +224,35 @@ function retroTag(i){const Q=[];(i.notes||[]).forEach(n=>{const t=String(n.text|
   if(sz){i.size=sz;i.sizeManual=false;}if(P.length){i.qprods=[...new Set([...(i.qprods||[]),...P])];i.prod=i.qprods.length>1?"common":i.qprods[0];}
   if([i.size,i.prod,i.folder].join("|")!==old){i.updated=Date.now();return true;}return false;}
 function dedupItems(){const by={},drop=new Set();S.items.forEach(i=>{const n=last10(i.phone);if(!n)return;const o=by[n];if(!o){by[n]=i;return;}const nw=(i.updated||0)>=(o.updated||0)?i:o,ol=nw===i?o:i;["fuLast","fuCount","fmAt"].forEach(k=>{nw[k]=Math.max(Number(nw[k])||0,Number(ol[k])||0)});nw.calls=mergeArr(nw.calls,ol.calls);if(nw.folder==="inquiry"&&ol.folder&&ol.folder!=="inquiry"){["folder","talkOn","talkNote","visitOn","delFrom","baatSince","fuLast","fuCount","size","prod","qBy"].forEach(k=>{if(ol[k]!==undefined)nw[k]=ol[k];});nw.isNew=false;nw.msgAlert=1;}
-  ["calls","notes","payments","chat"].forEach(f=>{if(ol[f]&&ol[f].length)nw[f]=mergeArr(ol[f],nw[f]||[]);});["quotes","recs"].forEach(f=>{if(ol[f]&&ol[f].length){const s=new Set((nw[f]||[]).map(x=>x&&x.id||JSON.stringify(x)));nw[f]=(nw[f]||[]).concat(ol[f].filter(x=>!s.has(x&&x.id||JSON.stringify(x))));}});if(!nw.name&&ol.name)nw.name=ol.name;if(!nw.sid&&ol.sid)nw.sid=ol.sid;if(!nw.final&&ol.final)nw.final=ol.final;
+  ["calls","notes","payments","chat"].forEach(f=>{if(ol[f]&&ol[f].length)nw[f]=mergeArr(ol[f],nw[f]||[]);});["quotes","recs"].forEach(f=>{if(ol[f]&&ol[f].length){const s=new Set((nw[f]||[]).map(x=>x&&x.id||JSON.stringify(x)));nw[f]=(nw[f]||[]).concat(ol[f].filter(x=>!s.has(x&&x.id||JSON.stringify(x))));}});if(!nw.name&&ol.name)nw.name=ol.name;if(!nw.sid&&ol.sid)nw.sid=ol.sid;{const hv=new Set(phKeys(nw));[ol.phone].concat(ol.altPhones||[]).forEach(p=>{nums10(p).concat([last10(p)]).forEach(k=>{if(k.length>=10&&!hv.has(k)){hv.add(k);(nw.altPhones=nw.altPhones||[]).push(k);}});});if(ol.sid&&ol.sid!==nw.sid)nw.mergedIds=[...new Set((nw.mergedIds||[]).concat([ol.sid]))];}if(!nw.final&&ol.final)nw.final=ol.final;
   drop.add(ol);by[n]=nw;});if(drop.size)S.items=S.items.filter(i=>!drop.has(i));return drop.size;}
+/* ---------- ek jaisi party (duplicate) dhundo + jodo ---------- */
+function phKeys(i){return [...new Set([i.phone].concat(i.altPhones||[]).map(last10).concat(nums10(i.phone)).filter(k=>k.length>=10))];}
+function findByPh(ph){const k=last10(ph);if(k.length<10)return null;return S.items.find(x=>phKeys(x).includes(k))||null;}
+function nums10(t){return (String(t||"").match(/\d[\d\s\-]{8,}\d/g)||[]).map(x=>x.replace(/\D/g,"")).filter(x=>x.length>=10).map(x=>x.slice(-10));}
+function nmKey(n){const t=String(n||"").toLowerCase().replace(/[^a-zऀ-ॿ]/g,"");return t.length>=4&&!/^(customer|unknown|sir|bhai|hello|whatsapp|party)$/.test(t)?t:"";}
+function dupGroups(){const items=S.items.filter(i=>i.folder!=="deleted");const par=items.map((_,k)=>k);const f=k=>par[k]===k?k:(par[k]=f(par[k]));const un=(a,b)=>{par[f(a)]=f(b);};
+  const by={},why={};const add=(key,k,w)=>{if(!key)return;if(by[key]!==undefined){un(k,by[key]);why[f(k)]=why[f(k)]||w;}else by[key]=k;};
+  items.forEach((i,k)=>{phKeys(i).concat(nums10(i.name),nums10(i.phone)).forEach(x=>add("p"+x,k,"📱 Same number"));add("p8"+last10(i.phone).slice(-8),k,"📱 Number lagbhag same");});
+  items.forEach((i,k)=>add("n"+nmKey(i.name),k,"👤 Same naam"));
+  const g={};items.forEach((i,k)=>{(g[f(k)]=g[f(k)]||[]).push(i);});const ign=S.dupIgnore||[];
+  return Object.entries(g).filter(([r,a])=>a.length>1).map(([r,a])=>{const sig=a.map(x=>x.id).sort().join(",");const ph=new Set(a.map(x=>last10(x.phone)));return {a,sig,why:a.some((x,ii)=>a.some((y,jj)=>ii!==jj&&(last10(x.phone).slice(-8)===last10(y.phone).slice(-8)&&last10(x.phone).length>=8||phKeys(x).some(z=>phKeys(y).includes(z)))))?"📱 Same / milta-julta number":"👤 Same naam (number alag)"};}).filter(x=>!ign.includes(x.sig)).sort((x,y)=>(y.why.startsWith("📱")?1:0)-(x.why.startsWith("📱")?1:0));}
+function mergeParty(keep,others){const ph=new Set(phKeys(keep));
+  others.forEach(o=>{["calls","notes","payments","chat"].forEach(f=>{if(o[f]&&o[f].length)keep[f]=mergeArr(keep[f]||[],o[f]);});["quotes","recs","sfiles"].forEach(f=>{if(o[f]&&o[f].length){const st=new Set((keep[f]||[]).map(x=>x&&x.id||JSON.stringify(x)));keep[f]=(keep[f]||[]).concat(o[f].filter(x=>!st.has(x&&x.id||JSON.stringify(x))));}});if(o.sdocs)keep.sdocs=mergeArr(keep.sdocs,o.sdocs);
+    ["fuLast","fuCount","fmAt"].forEach(k=>{keep[k]=Math.max(Number(keep[k])||0,Number(o[k])||0)});if(!keep.name&&o.name)keep.name=o.name;if(!keep.final&&o.final)keep.final=o.final;if(!keep.message&&o.message)keep.message=o.message;if(!keep.size&&o.size)keep.size=o.size;if(!keep.prod&&o.prod)keep.prod=o.prod;
+    [o.phone].concat(o.altPhones||[]).forEach(p=>{const k=last10(p);if(k.length>=10&&!ph.has(k)){ph.add(k);(keep.altPhones=keep.altPhones||[]).push(String(p).trim());}});
+    keep.mergedIds=[...new Set((keep.mergedIds||[]).concat([o.id,o.sid],o.mergedIds||[]).filter(Boolean))];
+    (keep.notes=keep.notes||[]).push({t:new Date().toISOString(),text:"🔗 Duplicate card joda: "+(o.name||"")+" "+(o.phone||"")+" (tha '"+fName2(o.folder)+"' mein)"});});
+  const del=new Set(others.map(o=>o.id));S.items=S.items.filter(x=>!del.has(x.id));keep.updated=Date.now();save();}
+function openDups(){const gs=dupGroups();$("mMenu").classList.remove("on");
+  $("detail").innerHTML=`<h2>🔍 Ek jaisi party (${gs.length})</h2><div class="meta">Jo card rakhna hai uspar ⦿ lagao (uska folder rahega), phir "Ek kar do". Baaki cards ki calls, notes, quotation, chat usi mein jud jayengi aur dusra number bhi save rahega.</div>`+
+   (gs.length?gs.map((g,gi)=>{const best=g.a.slice().sort((x,y)=>((y.folder!=="inquiry")-(x.folder!=="inquiry"))||((y.updated||0)-(x.updated||0)))[0];
+     return `<div class="card" style="margin-top:10px;padding:10px"><b>${g.why}</b>${g.a.map(i=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;color:var(--ink);font-size:14px"><input type="radio" name="dg${gi}" value="${i.id}" style="width:auto;margin-top:3px" ${i===best?"checked":""}><span><b>${esc(i.name||"(naam nahi)")}</b> · ${esc(i.phone||"")}${(i.altPhones||[]).length?" · "+esc(i.altPhones.join(", ")):""}<br><small>📁 ${esc(fName2(i.folder))} · 📞 ${(i.calls||[]).length} call · ${esc(fmt(i.created||i.updated||"").slice(0,10))}</small></span></label>`).join("")}
+     <div class="btns"><button class="p" data-dm="${gi}">✅ Ek kar do</button><button data-di="${gi}">❌ Alag party hai</button></div></div>`;}).join(""):'<div class="empty">✅ Koi duplicate party nahi mili</div>')+
+   `<div class="btns" style="margin-top:12px"><button id="dupClose">Band karo</button></div>`;
+  $("mDetail").classList.add("on");$("dupClose").onclick=()=>{$("mDetail").classList.remove("on");render();};
+  document.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{const g=gs[b.dataset.dm],kid=(document.querySelector(`input[name="dg${b.dataset.dm}"]:checked`)||{}).value;const keep=g.a.find(x=>x.id===kid);if(!keep)return;if(!confirm(g.a.length+" card ek ho jayenge. Folder '"+fName2(keep.folder)+"' rahega. Theek hai?"))return;mergeParty(keep,g.a.filter(x=>x!==keep));toast("Ek card ban gaya");openDups();});
+  document.querySelectorAll("[data-di]").forEach(b=>b.onclick=()=>{S.dupIgnore=(S.dupIgnore||[]).concat([gs[b.dataset.di].sig]);save();toast("Theek hai, ye alag parties hain");openDups();});}
 function inqStaff(){let c=0;S.items.forEach(l=>{if(l.folder==="inquiry"&&l.ownerF!=="inquiry"&&(lastBy(l)==="staff"||l.qBy==="staff")){l.folder="staff";l._lf="staff";l.isNew=false;(l.notes=l.notes||[]).push({t:new Date().toISOString(),text:"🧑 Staff ne baat ki — Staff ki party mein gayi"});l.updated=Date.now();c++;}});return c;}
 function revFix(){S.items.forEach(l=>{if(l.folder!=="inquiry")return;const rec=(l.notes||[]).some(n=>/^\u267b/.test(n.text||""));let nf="";{const nn=(l.notes||[]).map(n=>n.text||"").reverse().find(t=>/Party abhi\s*'/.test(t));if(nn){const lab=nn.replace(/^.*Party abhi\s*'/,"").toLowerCase();const hit=FOLDERS.find(f=>f[0]!=="inquiry"&&lab.includes(f[1].replace(/^[^A-Za-z]+/,"").toLowerCase().slice(0,12)));if(hit)nf=hit[0];}}if(!nf&&l.qBy==="owner")nf="khud";const back=(l.ownerF&&l.ownerF!=="inquiry")?l.ownerF:(rec?"deleted":nf);if(!back)return;l.folder=back;l._lf=back;l.ownerF=back;l.msgAlert=1;l.isNew=false;(l.notes=l.notes||[]).push({t:new Date().toISOString(),text:"📩 Party ka naya message aaya — apne folder mein hi rakhi (Inquiry mein nahi)."});l.updated=Date.now();});}
 function normItems(){revFix();inqStaff();fuApply();S.items=S.items.filter(i=>last10(i.phone)||i.folder!=="inquiry"||(i.calls&&i.calls.length)||(i.notes&&i.notes.length)||(i.quotes&&i.quotes.length));dedupItems();const ok=FOLDERS.map(f=>f[0]);S.items.forEach(i=>{if(i.folder==="important")i.folder="jaldi";if(i.folder==="fu10")i.folder=(i.notes||[]).some(n=>/Quotation/i.test(n.text||""))?"quote":(i.fuFrom||"baat");{const nf=mapOld(i);if(nf!==i.folder){i.folder=nf;i.updated=Date.now();}}if(i.folder==="vdone"&&!i.visitOn&&!i.vMig){i.vMig=1;i.visitOn=i.talkOn||"";i.talkOn="";}if(!ok.includes(i.folder))i.folder="inquiry";i.calls=i.calls||[];i.notes=i.notes||[];i.payments=i.payments||[];if(!i.qBy&&qCount(i)){const lq=(i.notes||[]).filter(n=>/Quotation/i.test(n.text||"")).slice(-1)[0];i.qBy=/\(Staff\)\s*$|staff/i.test(lq.text||"")?"staff":"owner";}if((i.fuCount||0)>0&&!i.fuBy)i.fuBy=i.notes.some(n=>/^📤 WhatsApp follow-up bheja/.test(n.text||""))?"owner":"staff";i.created=i.created||new Date().toISOString();retroTag(i);if(["s","m","l","xl"].includes(i.size)){const old=i.size;i.size="";if(!i.sizeManual)autoTag(i);if(!i.size)i.size={s:"30",m:"60",l:"120",xl:"150"}[old];}autoTag(i);});}
@@ -272,7 +302,7 @@ function smartSearch(qq){const all=S.items;
       const sizeOk=i.size===n||nRe.test(qs)||nRe.test(txt);if(!sizeOk)return false;if(!pr)return true;
       return i.prod===pr||PW[pr].test((qs+" "+txt).toLowerCase())||(i.prod==="common");});}
   const qd=qq.replace(/\D/g,""),q10=qd.length>=10?qd.slice(-10):qd;
-  return all.filter(i=>(i.name+" "+i.phone+" "+i.message+" "+(i.talkNote||"")+" "+(i.notes||[]).map(x=>x.text).join(" ")+" "+(i.quotes||[]).map(q=>(q.title||"")+" "+q.name).join(" ")).toLowerCase().includes(qq)||(q10.length>=4&&String(i.phone||"").replace(/\D/g,"").includes(q10)));}
+  return all.filter(i=>(i.name+" "+i.phone+" "+i.message+" "+(i.talkNote||"")+" "+(i.notes||[]).map(x=>x.text).join(" ")+" "+(i.quotes||[]).map(q=>(q.title||"")+" "+q.name).join(" ")).toLowerCase().includes(qq)||(q10.length>=4&&[i.phone].concat(i.altPhones||[]).some(p=>String(p||"").replace(/\D/g,"").includes(q10))));}
 function render(){
   window.__fl=fuLog();fuApply();fixAlerts();if(fixCalled()){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
   renderTabs();
@@ -989,7 +1019,7 @@ function ingestRows(rows){
     seen.add(key);
     const pk=last10(phone),pt=pk&&S.purged&&S.purged[pk];
     let wasDel=0;if(pt){const mt=strictT(A);if(!mt||mt<=pt+60000){window.__st.dup++;continue;}wasDel=pt;delete S.purged[pk];}   // delete ke baad NAYA message aaye to party wapas Inquiry mein
-    const ex=last10(phone)?S.items.find(x=>last10(x.phone)===last10(phone)):null;
+    const ex=findByPh(phone);
     const stamp=A||new Date().toLocaleString();
     const when=parseDT(A,"");
     const chatAdd=c=>{(c.chat=c.chat||[]).push({t:when,who:"c",text:msg});if(E&&!/^AUTO[: ]|^MANUAL|^PAUSE/i.test(E))c.chat.push({t:when,who:"b",text:E});};
@@ -1063,9 +1093,10 @@ function mergeArr(a,b){const seen={},out=[];(a||[]).concat(b||[]).forEach(x=>{co
 async function srvPull(manual){if(!srvOk())return;if(!window.__idbReady){setTimeout(()=>srvPull(manual),700);return;}try{const r=await fetch(S.srvUrl+"?crm=pull&v=19&pin="+encodeURIComponent(S.srvPin)+"&t="+Date.now());const j=await r.json();if(j.err){if(manual)toast("Sync: "+j.err);return;}
   let n=0;const rp=[];{const bp={};(j.items||[]).forEach(s=>{if(!s||!s.id)return;const k=last10(s.phone);if(!k)return;if(!bp[k]||(Number(s.updated)||0)>=(Number(bp[k].updated)||0))bp[k]=s;});j.items=(j.items||[]).filter(s=>s&&(!last10(s.phone)||bp[last10(s.phone)]===s));}
   (j.items||[]).forEach(s=>{if(!s||!s.id)return;
+    {const mg=S.items.find(x=>(x.mergedIds||[]).includes(s.id));if(mg&&!s.purged){mg.calls=mergeArr(mg.calls,s.calls);mg.notes=mergeArr(mg.notes,s.notes);return;}}
     {const pk0=last10(s.phone),tb=(S.gone&&S.gone[s.id])||(pk0&&S.purged&&S.purged[pk0]);if(tb&&!s.purged){rp.push({id:s.id,phone:s.phone,purged:true,purgedAt:tb,updated:Date.now()});const b4=S.items.length;S.items=S.items.filter(x=>!(x.sid===s.id||x.id===s.id||(pk0&&S.purged&&S.purged[pk0]&&last10(x.phone)===pk0&&(x.updated||0)<=S.purged[pk0])));if(S.items.length<b4)n++;return;}}
     if(s.purged){const pk=last10(s.phone),pt=Number(s.purgedAt||s.updated)||0;S.purged=S.purged||{};if(pk)S.purged[pk]=Math.max(S.purged[pk]||0,pt);const b4=S.items.length;S.items=S.items.filter(x=>!((x.sid===s.id||x.id===s.id||(pk&&last10(x.phone)===pk))&&(x.updated||0)<=pt));if(S.items.length<b4)n++;return;}
-    let l=S.items.find(x=>x.id===s.id||x.sid===s.id)||(last10(s.phone)?S.items.find(x=>last10(x.phone)===last10(s.phone)):null);
+    let l=S.items.find(x=>x.id===s.id||x.sid===s.id)||findByPh(s.phone);
     if(!l){l=Object.assign({},s,{sid:s.id,id:uid(),calls:s.calls||[],notes:s.notes||[],payments:s.payments||[]});S.items.push(l);n++;return;}
     const oQ=qCount(l),oF0=l.folder;l.sid=s.id;if(s.sdocs)l.sdocs=mergeArr(l.sdocs,s.sdocs);if(s.sdel)l.sdel=[...new Set((l.sdel||[]).concat(s.sdel))];if(s.sdir)l.sdir=s.sdir;if(s.budAsk)l.budAsk=s.budAsk;if(s.bud)l.bud=s.bud;if(s.need)l.need=s.need;l.calls=mergeArr(l.calls,s.calls);l.notes=mergeArr(l.notes,s.notes);if(qCount(l)>oQ&&l.qBy!=="owner")l.qBy="staff";const oLock=isLocked(l);
     if((s.updated||0)>(l.updated||0)){const oF=l.folder,oFu=Number(l.fuLast)||0,oFc=Number(l.fuCount)||0,oFm=Number(l.fmAt)||0,oAc=Number(l.aajClr)||0,oFd=l.fuDay||"";["folder","name","fuLast","fuCount","baatSince","size","prod","qprods","sizeManual","visitAt","remind","isNew","msgAlert","lastQuote","talkOn","talkNote","visitOn","delFrom","qBy","kqReq","kqReqBy","kqNew","sfiles","np2Since","fmAt","aajClr"].forEach(k=>{if(s[k]!==undefined)l[k]=s[k];});if(!l.phone&&s.phone)l.phone=s.phone;l.updated=s.updated;n++;
@@ -1124,6 +1155,7 @@ $("bSaveVid").onclick=()=>{S.videos=$("vidLinks").value.trim();save();toast("Vid
 $("bSaveUrl").onclick=()=>{S.sheetUrl=normUrl($("sheetUrl").value);save();toast("Link save ho gaya");};
 $("bSyncNow").onclick=()=>{S.sheetUrl=normUrl($("sheetUrl").value);save();sync(true);};
 $("bExport").onclick=doExport;
+$("bDups").onclick=openDups;
 $("bImportBtn").onclick=()=>$("fImport").click();
 $("fImport").onchange=e=>{if(e.target.files[0])doImport(e.target.files[0]);e.target.value="";};
 [ "mDetail","mMenu","mQuote","mTd" ].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id){if(id==="mTd"&&window.__acFinish){window.__acFinish();return;}$(id).classList.remove("on");render();}}));
