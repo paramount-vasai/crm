@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v111</title>
+<title>Paramount CRM v112</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v111<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v112<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -1140,6 +1140,15 @@ function doImport(file){
   fr.readAsText(file);
 }
 
+/* ---------- search se folder dhundo (v112) ---------- */
+function fHits(qq){qq=String(qq||"").trim().toLowerCase();if(!qq||/\d/.test(qq))return [];return FOLDERS.filter(([k,n])=>{const t=String(n).replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim().toLowerCase();return t.startsWith(qq)||t.split(" ").some(w=>w.startsWith(qq));});}
+function showFHits(){try{const L=$("list");if(!L)return;const old=document.getElementById("fHitBar");if(old)old.remove();const h=fHits(q);if(!h.length)return;
+  const d=document.createElement("div");d.id="fHitBar";d.style.cssText="background:#fff8e1;border:1px solid #e0b100;border-radius:10px;padding:8px;margin:6px 0 10px";
+  d.innerHTML='<div style="font-size:12px;color:#7a5b00;margin-bottom:6px">📁 Ye folder mile — dabao to khul jayega:</div>'+h.map(([k,n])=>'<button data-fh="'+k+'" style="margin:3px;padding:8px 12px;border-radius:18px;border:1px solid #123b6b;background:#123b6b;color:#fff;font-size:14px">'+esc(n)+' ('+S.items.filter(i=>inF(i,k)).length+')</button>').join("");
+  L.insertBefore(d,L.firstChild);
+  d.querySelectorAll("[data-fh]").forEach(b=>b.onclick=()=>{tab=b.dataset.fh;fsize="";fprod="";fby="";q="";$("search").value="";try{sessionStorage.setItem("pt-tab-s",tab);localStorage.setItem("pt-tab",tab);localStorage.setItem("pt-y","0")}catch(e){}render();window.scrollTo(0,0);});
+}catch(e){}}
+{const _rnd=render;render=function(){_rnd.apply(this,arguments);showFHits();};}
 /* ---------- wiring ---------- */
 $("search").oninput=e=>{q=e.target.value;render();};
 $("bAdd").onclick=()=>openDetail(null,true);
