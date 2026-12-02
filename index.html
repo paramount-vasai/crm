@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v112</title>
+<title>Paramount CRM v113</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v112<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v113<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -313,7 +313,7 @@ function render(){
   const numQ=qq.replace(/\D/g,"").length>=5;if(qq&&numQ)rows=smartSearch(qq);else if(qq){const ids=new Set(rows.map(x=>x.id));rows=smartSearch(qq).filter(x=>ids.has(x.id));}
   if(OPEN.includes(tab)&&!qq&&!fsize&&!fprod)rows.sort((a,b)=>fuNext(a)-fuNext(b));else if(DATE_F.includes(tab)&&!qq&&!fsize&&!fprod)rows.sort((a,b)=>(tdDue(b)-tdDue(a))||String(a.talkOn||"9").localeCompare(String(b.talkOn||"9")));
   else if((tab==="fud"||tab==="fus")&&!qq)rows.sort((a,b)=>(b.fuLast||0)-(a.fuLast||0));else if(tab==="fu"&&!qq)rows.sort((a,b)=>((b.msgAlert?1:0)-(a.msgAlert?1:0))||(lastFuT(b)-lastFuT(a)));else if(tab==="ph"&&!qq)rows.sort((a,b)=>((b.msgAlert?1:0)-(a.msgAlert?1:0))||(lastCallT(b)-lastCallT(a)));else rows.sort((a,b)=>(b.updated||0)-(a.updated||0));
-  if(tab!=="fu"&&tab!=="ph"&&tab!=="inquiry"&&tab!=="deleted"&&!qq){const nx=i=>(DATE_F.includes(i.folder)&&i.talkOn)?(new Date(i.talkOn+"T00:00:00").getTime()||fuNext(i)):fuNext(i),rk=rk2;rows.sort((a,b)=>(rk(a)-rk(b))||(rk(a)===2?nx(a)-nx(b):0));}
+  if(tab!=="fu"&&tab!=="ph"&&tab!=="inquiry"&&tab!=="deleted"&&!qq){const nx=i=>(DATE_F.includes(i.folder)&&i.talkOn)?(new Date(i.talkOn+"T00:00:00").getTime()||fuNext(i)):fuNext(i),rk=rk2;rows.sort((a,b)=>(rk(a)-rk(b))||(nx(a)-nx(b)));}
   {const k=tab+"|"+qq+"|"+fsize+"|"+fprod;if(window.__ordK===k&&window.__ord&&tab!=="fu"){const pos=new Map(window.__ord.map((id,n)=>[id,n]));const SR=tab!=="inquiry"&&tab!=="deleted"&&tab!=="fu"&&tab!=="ph"&&!qq;const P=x=>(SR?rk2(x)*1e6:((touchedToday(x)&&tab!=="inquiry")?1e6:0))+(pos.has(x.id)?pos.get(x.id):-1);rows.sort((a,b)=>P(a)-P(b));}window.__ordK=k;window.__ord=rows.map(i=>i.id);}
   if(!rows.length&&numQ){$("list").innerHTML=`<div class="empty">Ye number kisi folder mein nahi hai.<br><br><button class="p" id="bAddNum" style="font-size:16px;padding:10px 18px">➕ Ye number jodo</button></div>`;$("bAddNum").onclick=()=>{openDetail(null,true);const p=$("dPhone");if(p){p.value=q.trim();}};return;}
   if(!rows.length){$("list").innerHTML=`<div class="empty">${qq?"Kuch nahi mila":(tab==="fud"?"Aapne abhi tak kisi ko follow-up nahi bheja":tab==="fus"?"Staff ne abhi tak kisi ko follow-up nahi bheja":tab==="ph"?"📞 Pichhle 12 ghante mein kisi ko phone nahi kiya.":tab==="fu"?"✅ Aaj koi follow-up baaki nahi.<br><small>\"Phone nahi utha\" har 10 din, \"Baat chal rahi\" aapki tareekh par (ya har 10 din). Khud ki Quotation aur Visit aa gayi apne folder mein hi upar aati hain.</small>":"Is folder mein abhi kuch nahi")}</div>`;return;}
