@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v120</title>
+<title>Paramount CRM v122</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v120<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v122<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -142,7 +142,7 @@ let tab="inquiry",q="",fsize="",fprod="";try{const _t=sessionStorage.getItem("pt
 function fuToday(i){return i.fuDay===today();}
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("[data-dobx]"):null;if(!b)return;e.stopPropagation();const i=byId(b.dataset.dobx);if(!i)return;i.dobClr=Date.now();i.updated=Date.now();save();render();toast("Dobara inquiry list se hata diya (party apne folder mein hai)");},true);
 function dobMsg(i){const cm=(i.chat||[]).filter(m=>m.who==="c").slice(-3);return `<div style="background:#e8f5e9;border:1px solid #1f8a4c;border-radius:8px;padding:6px 8px;margin:4px 0;white-space:pre-wrap"><div style="display:flex;justify-content:space-between;align-items:center"><b>📩 Party ne likha:</b><button data-dobx="${i.id}" style="padding:3px 8px;font-size:12px;background:#fff;border:1px solid #c0392b;color:#c0392b;border-radius:6px">✖ List se hatao</button></div>${cm.map(m=>`<div style="margin-top:4px">${esc(m.text||"")}<br><small style="color:#666">${esc(fmt(m.t))}</small></div>`).join("")}</div>`;}
-function inF(i,k){if(k==="dobara")return !!i.dobAt&&i.dobAt>(Number(i.dobClr)||0)&&i.folder!=="inquiry";return i.folder===k;}
+function fsOn(i){const t=Number(i.fsAt)||0;return !!t&&Date.now()-t<43200000&&i.folder===i.fsF&&i.folder!=="deleted"&&i.folder!=="inquiry"&&!["confirm","spare","imp","vdone","pehchan","subsidy","dealer","waiting","smach","dispatch"].includes(i.folder);}function inF(i,k){if(k==="dobara")return !!i.dobAt&&i.dobAt>(Number(i.dobClr)||0)&&i.folder!=="inquiry";if(k==="staff")return i.folder==="staff"||fsOn(i);if(fsOn(i))return false;return i.folder===k;}
 const DOC_F=["subsidy","confirm","dispatch"];
 const DOC_SETS={subsidy:["📄 Quotation","⚖️ Legal paper","🪪 Aadhaar - PAN (KYC)","🏛 Subsidy form - Online","🏦 Bank - Loan paper","📐 Project report - Quotation","📁 Dusre paper"],
  confirm:["📄 Quotation","⚖️ Legal paper","🧾 Bill - Invoice","🚛 Challan - E-way bill","📜 PO - Agreement","💰 Payment proof","🔧 Spare parts bheje","📁 Dusre paper"],
@@ -452,7 +452,7 @@ window.__keep=new Set();
 setInterval(()=>{if(tab==="fu"&&!document.querySelector(".modal.on")){const y=window.scrollY;render();window.scrollTo(0,y);}},20000);
 function rk2(x){const r=rkOf(x);return (r===3||r===1)?2:r;}
 function rkOf(x){const h=(window.__rkHold||{})[x.id];return h!==undefined?h:rankOf(x);}
-function logCall(id){const i=byId(id);if(!i)return;if(tab==="fu")window.__keep.add(id);if(tab!=="fu"&&tab!=="ph"&&(window.__rkHold=window.__rkHold||{})[id]===undefined)window.__rkHold[id]=rankOf(i);try{localStorage.setItem("pt-pending-rec",JSON.stringify({id:id,t:Date.now()}));}catch(e){}(i.calls=i.calls||[]).push({t:new Date().toISOString(),note:"",by:"Aap"});i.isNew=false;i.msgAlert=0;if(tab==="fu"){i.aajClr=Date.now()+2000;window.__aajKeep[i.id]={t:"fu",at:Date.now()};}if(i.talkOn&&i.talkOn<=today())i.talkOn=dPlus(10);
+function logCall(id){const i=byId(id);if(!i)return;if(tab==="fu")window.__keep.add(id);if(tab!=="fu"&&tab!=="ph"&&(window.__rkHold=window.__rkHold||{})[id]===undefined)window.__rkHold[id]=rankOf(i);try{localStorage.setItem("pt-pending-rec",JSON.stringify({id:id,t:Date.now()}));}catch(e){}(i.calls=i.calls||[]).push({t:new Date().toISOString(),note:"",by:"Aap"});i.isNew=false;i.msgAlert=0;if(tab==="fu"){i.aajClr=Date.now()+2000;i.fsAt=Date.now();i.fsF=i.folder;window.__aajKeep[i.id]={t:"fu",at:Date.now()};}if(i.talkOn&&i.talkOn<=today())i.talkOn=dPlus(10);
   if(tab==="fu"&&FU_F.includes(i.folder))i.fuHold=Math.max(i.fuHold||0,Date.now()+HOLD);
   S.pendCall={id:id,t:Date.now()};i.updated=Date.now();save();setTimeout(render,300);}
 /* ---------- 📞 Call ke baad: ek hi screen (note, folder, tareekh, quotation) — sab apne-aap save ---------- */
