@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v124</title>
+<title>Paramount CRM v125</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v124<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v125<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -1107,7 +1107,7 @@ async function srvPull(manual){if(!srvOk())return;if(!window.__idbReady){setTime
       if((Number(s.fuLast)||0)>oFu)l.fuBy="staff";l.fuLast=Math.max(oFu,Number(l.fuLast)||0);l.fuCount=Math.max(oFc,Number(l.fuCount)||0);l.fmAt=Math.max(oFm,Number(l.fmAt)||0);l.aajClr=Math.max(oAc,Number(l.aajClr)||0);if(oFd>(l.fuDay||""))l.fuDay=oFd;
       l.folder=mapOld(l);const okRoute=l.folder===oF||oF==="deleted"||(ROUTES[oF]||[]).includes(l.folder);if(l.folder==="deleted"&&oF!=="deleted")l.delFrom=oF;
       if(l.folder!==oF&&(oLock||!okRoute||l.folder==="inquiry"||(MINE.includes(l.folder)&&!MINE.includes(oF)))){(l.notes=l.notes||[]).push({t:new Date().toISOString(),text:"🔒 Staff ne folder badla tha — wapas laaya ("+(oLock||MINE.includes(l.folder)?"ye folder sirf aap badal sakte ho":(l.folder==="inquiry"?"purani party Inquiry mein nahi jaati":"ye rasta allowed nahi"))+")"});l.folder=oF;l.updated=Date.now();rp.push(l);}
-      else if(l.ownerF&&l.ownerF!=="inquiry"&&l.folder!==l.ownerF){(l.notes=l.notes||[]).push({t:new Date().toISOString(),text:"🔒 Staff ne folder badla tha — aapne jahan rakha tha wahin wapas (\""+fName2(l.ownerF)+"\")"});l.folder=l.ownerF;l.updated=Date.now();rp.push(l);}}
+      else if(l.ownerF&&l.ownerF!=="inquiry"&&l.folder!==l.ownerF&&isLocked(l,l.ownerF)){(l.notes=l.notes||[]).push({t:new Date().toISOString(),text:"🔒 Staff ne folder badla tha — aapne jahan rakha tha wahin wapas (\""+fName2(l.ownerF)+"\")"});l.folder=l.ownerF;l.updated=Date.now();rp.push(l);}}
     l._lf=l.folder;});
   S.items.forEach(l=>{if(false&&l.folder==="inquiry"&&l.ownerF!=="inquiry"&&(lastBy(l)==="staff"||l.qBy==="staff")){l.folder="staff";l._lf="staff";l.isNew=false;(l.notes=l.notes||[]).push({t:new Date().toISOString(),text:"🧑 Staff ne baat ki — Staff ki party mein gayi"});l.updated=Date.now();rp.push(l);n++;}});
   if(rp.length)srvPush(rp);normItems();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}const y=window.scrollY;render();window.scrollTo(0,y);if($("srvInfo"))$("srvInfo").textContent="Juda hua ✅ · aakhri sync "+fmt(new Date());if(manual)toast(n+" party update hui");}catch(e){if(manual)toast("Sync nahi hua: net/URL check karo");}}
