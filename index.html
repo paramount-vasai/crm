@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v123</title>
+<title>Paramount CRM v124</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v123<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v124<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -1102,7 +1102,7 @@ async function srvPull(manual){if(!srvOk())return;if(!window.__idbReady){setTime
     if(s.purged){const pk=last10(s.phone),pt=Number(s.purgedAt||s.updated)||0;S.purged=S.purged||{};if(pk)S.purged[pk]=Math.max(S.purged[pk]||0,pt);const b4=S.items.length;S.items=S.items.filter(x=>!((x.sid===s.id||x.id===s.id||(pk&&last10(x.phone)===pk))&&(x.updated||0)<=pt));if(S.items.length<b4)n++;return;}
     let l=S.items.find(x=>x.id===s.id||x.sid===s.id)||findByPh(s.phone);
     if(!l){l=Object.assign({},s,{sid:s.id,id:uid(),calls:s.calls||[],notes:s.notes||[],payments:s.payments||[]});S.items.push(l);n++;return;}
-    const oQ=qCount(l),oF0=l.folder;l.sid=s.id;if(s.sdocs)l.sdocs=mergeArr(l.sdocs,s.sdocs);if(s.sdel)l.sdel=[...new Set((l.sdel||[]).concat(s.sdel))];if(s.sdir)l.sdir=s.sdir;if(s.budAsk)l.budAsk=s.budAsk;if(s.bud)l.bud=s.bud;if(s.need)l.need=s.need;l.calls=mergeArr(l.calls,s.calls);l.notes=mergeArr(l.notes,s.notes);if(qCount(l)>oQ&&l.qBy!=="owner")l.qBy="staff";const oLock=isLocked(l);
+    const oQ=qCount(l),oF0=l.folder;l.sid=s.id;if(s.sdocs)l.sdocs=mergeArr(l.sdocs,s.sdocs);if(s.sdel)l.sdel=[...new Set((l.sdel||[]).concat(s.sdel))];if(s.sdir)l.sdir=s.sdir;if(s.budAsk)l.budAsk=s.budAsk;if(s.bud)l.bud=s.bud;if(s.need)l.need=s.need;l.calls=mergeArr(l.calls,s.calls);l.notes=mergeArr(l.notes,s.notes);if(qCount(l)>oQ&&l.qBy!=="owner")l.qBy="staff";const oLock=isLocked(l);if((Number(s.fsAt)||0)>(Number(l.fsAt)||0)){l.fsAt=s.fsAt;l.fsF=s.fsF;n++;}
     if((s.updated||0)>(l.updated||0)){const oF=l.folder,oFu=Number(l.fuLast)||0,oFc=Number(l.fuCount)||0,oFm=Number(l.fmAt)||0,oAc=Number(l.aajClr)||0,oFd=l.fuDay||"";["folder","name","fuLast","fuCount","baatSince","size","prod","qprods","sizeManual","visitAt","remind","isNew","msgAlert","lastQuote","talkOn","talkNote","visitOn","delFrom","qBy","kqReq","kqReqBy","kqNew","sfiles","np2Since","fmAt","aajClr","fsAt","fsF"].forEach(k=>{if(s[k]!==undefined)l[k]=s[k];});if(!l.phone&&s.phone)l.phone=s.phone;l.updated=s.updated;n++;
       if((Number(s.fuLast)||0)>oFu)l.fuBy="staff";l.fuLast=Math.max(oFu,Number(l.fuLast)||0);l.fuCount=Math.max(oFc,Number(l.fuCount)||0);l.fmAt=Math.max(oFm,Number(l.fmAt)||0);l.aajClr=Math.max(oAc,Number(l.aajClr)||0);if(oFd>(l.fuDay||""))l.fuDay=oFd;
       l.folder=mapOld(l);const okRoute=l.folder===oF||oF==="deleted"||(ROUTES[oF]||[]).includes(l.folder);if(l.folder==="deleted"&&oF!=="deleted")l.delFrom=oF;
