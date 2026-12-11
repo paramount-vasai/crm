@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v131</title>
+<title>Paramount CRM v133</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v131<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v133<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -121,12 +121,12 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 <script>
 "use strict";
 const KEY="pt-crm-fresh-v3";
-const FOLDERS=[["inquiry","📥 Inquiry"],["dobara","🔁 Dobara inquiry"],["imp","⭐ Important"],["pehchan","🤝 Khud pehchan wali party"],["staff","🧑 Staff ki party"],["busy","📞 Busy tha (staff)"],["busyme","💎 Genuine"],["subsidy","🏛 Subsidy wali party"],["dealer","🏪 Dealer"],["waiting","⏳ Waiting"],["smach","⚙️ Special Machine"],["nophone","📵 Phone nahi utha"],["nophone2","📵📵 Dobara phone nahi utha"],["never","🚫 Kabhi phone nahi uthaya"],["neverfu","🚫📤 Kabhi phone nahi uthaya — Follow-up"],["baat","💬 Baat chal rahi"],["baatnp","💬📵 Baat chal rahi — phone nahi utha"],["khud","📝 Khud ki Quotation"],["jvisit","🏃 Jaldi visit aane wala"],["vdone","✅ Visit aa gayi"],["confirm","🎉 Order Confirm"],["dispatch","🚚 Machine Dispatch"],["spare","🔧 Spare parts"],["deleted","🗑 Deleted"]];
+const FOLDERS=[["inquiry","📥 Inquiry"],["dobara","🔁 Dobara inquiry"],["imp","⭐ Important"],["pehchan","🤝 Khud pehchan wali party"],["staff","🧑 Staff ki party"],["busyme","💎 Genuine"],["subsidy","🏛 Subsidy wali party"],["dealer","🏪 Dealer"],["waiting","⏳ Waiting"],["smach","⚙️ Special Machine"],["nophone","📵 Phone nahi utha"],["nophone2","📵📵 Dobara phone nahi utha"],["never","🚫 Kabhi phone nahi uthaya"],["neverfu","🚫📤 Kabhi phone nahi uthaya — Follow-up"],["baat","💬 Baat chal rahi"],["baatnp","💬📵 Baat chal rahi — phone nahi utha"],["khud","📝 Khud ki Quotation"],["jvisit","🏃 Jaldi visit aane wala"],["vdone","✅ Visit aa gayi"],["confirm","🎉 Order Confirm"],["dispatch","🚚 Machine Dispatch"],["spare","🔧 Spare parts"],["deleted","🗑 Deleted"]];
 /* har folder se kahan ja sakta hai */
-const OPEN=["staff","busy","nophone","nophone2","never","baat","baatnp"],MINE=["khud","vdone","confirm"];
+const OPEN=["staff","nophone","nophone2","never","baat","baatnp"],MINE=["khud","vdone","confirm"];
 const ROUTES=(()=>{const R={inquiry:OPEN.concat(MINE,["deleted"])};OPEN.forEach(f=>R[f]=OPEN.filter(x=>x!==f).concat(MINE,["deleted"]));R.khud=OPEN.concat(["vdone","confirm","deleted"]);R.vdone=OPEN.concat(["khud","confirm","deleted"]);R.confirm=OPEN.concat(["khud","vdone","deleted"]);R.spare=["deleted"];R.imp=OPEN.concat(MINE,["deleted"]);R.busyme=OPEN.concat(MINE,["deleted"]);R.subsidy=OPEN.concat(MINE,["deleted"]);R.dealer=OPEN.concat(MINE,["deleted"]);R.waiting=OPEN.concat(MINE,["deleted"]);R.smach=OPEN.concat(MINE,["deleted"]);const OW=["imp","busyme","subsidy","dealer","waiting","smach"];Object.keys(R).forEach(k=>{R[k]=R[k].filter(x=>x!=="deleted").concat(OW.filter(x=>x!==k),["deleted"]);});const FIX=["imp","vdone","confirm","dispatch"];const ALLF=FOLDERS.map(f=>f[0]).filter(f=>f!=="deleted"&&f!=="dobara"&&f!=="neverfu");ALLF.forEach(k=>{R[k]=ALLF.filter(x=>x!==k).concat(["deleted"]);});return R;})();
 const MVL={inquiry:"📥 Inquiry",imp:"⭐ Important",pehchan:"🤝 Khud pehchan wali party",busy:"📞 Busy tha (staff)",busyme:"💎 Genuine",subsidy:"🏛 Subsidy wali party",dealer:"🏪 Dealer",waiting:"⏳ Waiting",smach:"⚙️ Special Machine",dispatch:"🚚 Machine Dispatch",nophone2:"📵📵 Dobara phone nahi utha",never:"🚫 Kabhi phone nahi uthaya",baatnp:"💬📵 Baat chal rahi — phone nahi utha",staff:"🧑 Staff ki party",spare:"🔧 Spare parts",nophone:"📵 Phone nahi utha",baat:"💬 Baat chal rahi",khud:"📝 Khud ki Quotation",jvisit:"🏃 Jaldi visit aane wala",vdone:"✅ Visit aa gayi",confirm:"🎉 Order Confirm",deleted:"🗑 Delete"};
-const OLDF={later:"baat",tdate:"baat",maine:"baat",kal:"baat",fu10:"baat",fcall:"baat",important:"khud",jaldi:"khud",visit:"khud",kquote:"khud"};
+const OLDF={later:"baat",tdate:"baat",maine:"baat",kal:"baat",fu10:"baat",fcall:"baat",important:"khud",jaldi:"khud",visit:"khud",kquote:"khud",busy:"nophone"};
 function qByOf(i){if(i.qBy)return i.qBy;const lq=(i.notes||[]).filter(n=>/Quotation/i.test(n.text||"")).slice(-1)[0];return lq?(/\(Staff\)\s*$|staff/i.test(lq.text||"")?"staff":"owner"):"";}
 function mapOld(i){const f=i.folder;if(f==="kquote"&&i.kqAt&&!i.talkOn){const d=new Date(Number(i.kqAt)),p=n=>String(n).padStart(2,"0");i.talkOn=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}if(f==="quote")return qByOf(i)==="owner"?"khud":"baat";return OLDF[f]||f;}
 let S={items:[],seen:[],sheetUrl:"",lastSync:""};
@@ -275,9 +275,9 @@ function inr(n){n=Math.round(Number(n)||0);const s=String(Math.abs(n));let r=s.l
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2600);}
 
 /* ---------- list ---------- */
-function renderTabs(){
+function renderTabs(){if(tab==="ph")tab="fu";if(tab==="busy")tab="nophone";
   const fc=aajList("fu").length,pc=aajList("ph").length;
-  $("tabs").innerHTML=`<button class="tab fu ${fc?"blink":""} ${tab==="fu"?"on":""}" data-t="fu">⏰ Aaj ke Follow-up (${fc})</button><button class="tab fu ${tab==="ph"?"on":""}" data-t="ph">📞 Aaj ke Phone (${pc})</button>`+(S.srvUrl?`<button class="tab ${tab==="rep"?"on":""}" data-t="rep">📊 Staff ka kaam</button>`:"")+FOLDERS.map(([k,n])=>{const c=S.items.filter(i=>inF(i,k)).length,dd=DATE_F.includes(k)?S.items.filter(i=>inF(i,k)&&tdDue(i)).length:(OPEN.includes(k)||k==="busyme")?S.items.filter(i=>inF(i,k)&&dueNow(i)).length:0;
+  $("tabs").innerHTML=`<button class="tab fu ${fc?"blink":""} ${tab==="fu"?"on":""}" data-t="fu">⏰ Aaj ke Follow-up (${fc})</button>`+(S.srvUrl?`<button class="tab ${tab==="rep"?"on":""}" data-t="rep">📊 Staff ka kaam</button>`:"")+FOLDERS.map(([k,n])=>{const c=S.items.filter(i=>inF(i,k)).length,dd=DATE_F.includes(k)?S.items.filter(i=>inF(i,k)&&tdDue(i)).length:(OPEN.includes(k)||k==="busyme")?S.items.filter(i=>inF(i,k)&&dueNow(i)).length:0;
     return `<button class="tab ${tab===k?"on":""}${dd?" fu":""}" data-t="${k}">${lockF().includes(k)?"🔒 ":""}${n} (${c})${dd?" ⏰"+dd:""}</button>`}).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;try{sessionStorage.setItem("pt-tab-s",tab);localStorage.setItem("pt-tab",tab);localStorage.setItem("pt-y","0")}catch(e){}fsize="";fprod="";fby="";render();window.scrollTo(0,0);});
   const base=(tab==="fu"||tab==="ph")?aajList(tab):S.items.filter(i=>inF(i,tab));
