@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v136</title>
+<title>Paramount CRM v137</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v136<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v137<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -229,6 +229,7 @@ function dedupItems(){const by={},drop=new Set();S.items.forEach(i=>{const n=las
   ["calls","notes","payments","chat"].forEach(f=>{if(ol[f]&&ol[f].length)nw[f]=mergeArr(ol[f],nw[f]||[]);});["quotes","recs"].forEach(f=>{if(ol[f]&&ol[f].length){const s=new Set((nw[f]||[]).map(x=>x&&x.id||JSON.stringify(x)));nw[f]=(nw[f]||[]).concat(ol[f].filter(x=>!s.has(x&&x.id||JSON.stringify(x))));}});if(!nw.name&&ol.name)nw.name=ol.name;if(!nw.sid&&ol.sid)nw.sid=ol.sid;{const hv=new Set(phKeys(nw));[ol.phone].concat(ol.altPhones||[]).forEach(p=>{nums10(p).concat([last10(p)]).forEach(k=>{if(k.length>=10&&!hv.has(k)){hv.add(k);(nw.altPhones=nw.altPhones||[]).push(k);}});});if(ol.sid&&ol.sid!==nw.sid)nw.mergedIds=[...new Set((nw.mergedIds||[]).concat([ol.sid]))];}if(!nw.final&&ol.final)nw.final=ol.final;
   drop.add(ol);by[n]=nw;});if(drop.size)S.items=S.items.filter(i=>!drop.has(i));return drop.size;}
 /* ---------- ek jaisi party (duplicate) dhundo + jodo ---------- */
+function alt2(i){const m=last10(i.phone);return [...new Set((i.altPhones||[]).map(last10).filter(k=>k.length===10&&k!==m))];}
 function phKeys(i){return [...new Set([i.phone].concat(i.altPhones||[]).map(last10).concat(nums10(i.phone)).filter(k=>k.length>=10))];}
 function findByPh(ph){const k=last10(ph);if(k.length<10)return null;return S.items.find(x=>phKeys(x).includes(k))||null;}
 function nums10(t){return (String(t||"").match(/\d[\d\s\-]{8,}\d/g)||[]).map(x=>x.replace(/\D/g,"")).filter(x=>x.length>=10).map(x=>x.slice(-10));}
@@ -336,7 +337,7 @@ function render(){
       <div class="meta">${lc?`📞 Aakhri call: <b>${esc(fmt(lc.t))}</b> (${calls.length} baar) · <b style="color:${lastBy(i)==="staff"?"#7a2e0e":"#14663a"}">${lastBy(i)==="staff"?"🧑 Staff baat kar raha hai":"🙋 Aap baat kar rahe ho"}</b>`:"📞 Abhi tak call nahi kiya"}</div>
       ${false?`<div class="sum" style="background:#d9f2e3">✅ Follow-up ho gaya · ${Math.max(1,Math.ceil((i.fuHold-Date.now())/60000))} min mein "${esc(fName2(i.folder))}" mein chali jayegi (abhi call kar sakte ho)</div>`:""}${(tab==="fu"||tab==="ph"||dueNow(i)||tdDue(i)||NOFU.includes(i.folder))&&i.phone?`<div class="btns"><a class="wa" style="padding:10px 14px;font-size:15px" target="_blank" rel="noopener" href="${waLink(i.phone,fuText(i))}" data-fu="${i.id}">📤 Follow-up bhejo</a>${(i.quotes||[]).length?`<button data-fq="${i.id}">📎 Quotation PDF bhi bhejo</button>`:""}<button data-fs="${i.id}">⏭ 10 din baad</button></div><div class="meta">${(i.fuCount||0)?"Ab tak "+i.fuCount+" follow-up gaye":"Pehla follow-up"}</div>`:""}
       <div class="btns">
-        ${i.phone?`<a class="call" href="tel:${esc(i.phone)}" data-call="${i.id}">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="${waLink(i.phone)}" data-wa="${i.id}">WhatsApp</a>`:""}
+        ${i.phone?`<a class="call" href="tel:${esc(i.phone)}" data-call="${i.id}">📞 Call</a>${alt2(i).slice(0,1).map(p=>`<a class="call" style="background:#0d6e5a" href="tel:${esc(p)}" data-call="${i.id}">📞 Dusra</a>`).join("")}<a class="wa" target="_blank" rel="noopener" href="${waLink(i.phone)}" data-wa="${i.id}">WhatsApp</a>`:""}
         <button data-open="${i.id}">Khologe</button><button data-recj="${i.id}">🎙 Recording</button>${DOC_F.includes(i.folder)?`<button data-doc="${i.id}" style="background:#123b6b;color:#fff">📂 Papers (${docList(i).length})</button>`:""}${i.folder!=="deleted"?`<button data-qj="${i.id}" style="background:#ffe082;color:#5a3d00">📎 Quotation jodo</button>`:""}
         ${i.folder!=="deleted"?`<button class="p" data-q="${i.id}">📄 Quotation</button><button data-sq="${i.id}" style="background:#6b2fb3;color:#fff">✨ Special</button>${i.size&&i.prod&&i.prod!=="common"?`<button class="g" data-qq="${i.id}">⚡ ${esc(i.size)} BPM ${({water:"Water",csd:"Soda",juice:"Juice"})[i.prod]||""} quotation</button>`:""}`:""}${!i.phone?`<button data-ph="${i.id}">📞 Number jodo</button>`:""}
         ${i.phone?`<button data-vid="${i.id}">🎥 Video</button>`:""}
@@ -563,6 +564,7 @@ function openDetail(id,isNew){
    <h2>${isNew?"Nayi enquiry":"Enquiry detail"}</h2>
    <label>Naam</label><input id="dName" value="${esc(i.name)}">
    <label>Mobile</label><input id="dPhone" inputmode="tel" value="${esc(i.phone)}">
+   <label>Dusra mobile (agar ho)</label><input id="dPhone2" inputmode="tel" placeholder="Doosra number" value="${esc(alt2(i).join(", "))}">
    <label>Message / zaroorat</label><textarea id="dMsg">${esc(i.message)}</textarea>
    <div class="two"><div><label>Folder</label><select id="dFolder">${FOLDERS.filter(([k])=>isNew?["inquiry","staff","nophone","baat","khud","spare","pehchan"].includes(k):(k===i.folder||(ROUTES[i.folder]||[]).includes(k))).map(([k,n])=>`<option value="${k}" ${i.folder===k?"selected":""}>${n}</option>`).join("")}</select></div>
    <div><label>Reminder tareekh</label><input id="dRem" type="date" value="${esc(i.remind||"")}"></div></div>
@@ -574,7 +576,7 @@ function openDetail(id,isNew){
    ${(i.chat||[]).length?`<h2>💬 WhatsApp chat</h2><div style="max-height:320px;overflow-y:auto;background:var(--chip);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px">${(i.chat||[]).map(m=>`<div style="align-self:${m.who==="c"?"flex-start":"flex-end"};max-width:88%;background:${m.who==="c"?"#fff":"#dcf8c6"};border-radius:10px;padding:6px 9px;font-size:13.5px;white-space:pre-wrap;word-break:break-word"><small style="color:var(--mute)">${m.who==="c"?"👤 Customer":"🤖 Bot"} · ${esc(fmt(m.t))}</small><br>${esc(String(m.text).slice(0,1500))}</div>`).join("")}</div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`:""}
    <h2>📞 Call history</h2>
    ${(i.calls||[]).slice().reverse().map((c,ri)=>{const idx=i.calls.length-1-ri;return `<div class="log"><b>${esc(fmt(c.t))}</b><br><input data-cn="${idx}" placeholder="Kya baat hui? (note)" value="${esc(c.note)}"></div>`}).join("")||'<div class="meta">Abhi tak koi call nahi.</div>'}
-   <div class="btns">${i.phone?`<a class="call" style="text-decoration:none;padding:8px 12px;border-radius:8px;background:var(--acc);color:#fff" href="tel:${esc(i.phone)}" id="dCall">📞 Call karo</a>`:""}</div>
+   <div class="btns">${i.phone?`<a class="call" style="text-decoration:none;padding:8px 12px;border-radius:8px;background:var(--acc);color:#fff" href="tel:${esc(i.phone)}" id="dCall">📞 Call karo</a>`:""}${alt2(i).map(p=>`<a class="call" style="text-decoration:none;padding:8px 12px;border-radius:8px;background:#0d6e5a;color:#fff" href="tel:${esc(p)}" data-dcall2="1">📞 Dusra no. ${esc(p.slice(-4))}</a>`).join("")}</div>
    <h2 style="margin-top:14px">📝 Notes</h2>
    ${(i.notes||[]).slice().reverse().map(n=>`<div class="log"><small>${esc(fmt(n.t))}</small><br>${esc(n.text)}</div>`).join("")}
    <textarea id="nText" placeholder="Naya note likho..."></textarea>
@@ -615,7 +617,7 @@ function openDetail(id,isNew){
    `}`;
   $("mDetail").classList.add("on");
   const commit=()=>{
-    i.name=$("dName").value.trim();i.phone=$("dPhone").value.trim();i.message=$("dMsg").value;
+    i.name=$("dName").value.trim();i.phone=$("dPhone").value.trim();if($("dPhone2")){const _o=(i.altPhones||[]).filter(k=>!alt2(i).includes(last10(k))&&last10(k)!==last10(i.phone)),_n=$("dPhone2").value.split(/[,\/;]+/).map(x=>x.replace(/\D/g,"")).filter(x=>x.length>=10).map(x=>x.slice(-10)).filter(x=>x!==last10(i.phone));i.altPhones=[...new Set(_o.concat(_n))];if(!i.altPhones.length)delete i.altPhones;}i.message=$("dMsg").value;
     if(FU_F.includes($("dFolder").value)&&i.folder!==$("dFolder").value)i.baatSince=Date.now();if($("dFolder").value==="kal"&&i.folder!=="kal")i.kalSince=Date.now();if($("dFolder").value==="visit"&&i.folder!=="visit"){i.visitAt=Date.now();(i.notes=i.notes||[]).push({t:new Date().toISOString(),text:"🏭 Visit aane wali"});}
     const _wasTd=i.folder==="tdate",_wasF=i.folder;i.folder=$("dFolder").value;i.remind=$("dRem").value;if(DATE_ASK.includes(i.folder)&&i.folder!==_wasF&&!isNew){const _tf=i.folder;i.folder=_wasF;setTimeout(()=>askDate(i.id,_tf),300);}i.isNew=false;i.updated=Date.now();
     if(!isNew){document.querySelectorAll("[data-cn]").forEach(e=>{if(i.calls[e.dataset.cn])i.calls[e.dataset.cn].note=e.value;});
@@ -632,7 +634,7 @@ function openDetail(id,isNew){
     if($("dConf"))$("dConf").onclick=()=>{commit();confirmOrder(i.id);};
     if($("dDel"))$("dDel").onclick=()=>{if(i.folder!=="deleted")i.delFrom=i.folder;i.folder="deleted";i.updated=Date.now();save();$("mDetail").classList.remove("on");render();toast("Deleted folder mein gaya");};
     if($("dRestore"))$("dRestore").onclick=()=>{i.folder=i.delFrom&&i.delFrom!=="deleted"?i.delFrom:"inquiry";i.updated=Date.now();save();$("mDetail").classList.remove("on");tab=i.folder;render();};
-    if($("dCall"))$("dCall").addEventListener("click",()=>{logCall(i.id);setTimeout(()=>openDetail(i.id),400);});
+    if($("dCall"))$("dCall").addEventListener("click",()=>{logCall(i.id);setTimeout(()=>openDetail(i.id),400);});document.querySelectorAll("[data-dcall2]").forEach(a=>a.addEventListener("click",()=>{logCall(i.id);setTimeout(()=>openDetail(i.id),400);}));
     $("nAdd").onclick=()=>{const t=$("nText").value.trim();if(!t)return;commit();(i.notes=i.notes||[]).push({t:new Date().toISOString(),text:t});i.updated=Date.now();save();openDetail(i.id);};
     if($("pAdd"))$("pAdd").onclick=()=>{const a=Number($("pAmt").value);if(!a){toast("Amount daalo");return;}commit();(i.payments=i.payments||[]).push({date:$("pDate").value,amt:a});i.updated=Date.now();save();openDetail(i.id);};
     if($("sAdd"))$("sAdd").onclick=()=>{const a=Number($("sA").value),l=$("sL").value.trim();if(!a||!l){toast("Kis cheez ka aur amount daalo");return;}commit();(i.sched=i.sched||[]).push({l:l,a:a,d:$("sD").value,p:false});i.updated=Date.now();save();openDetail(i.id);};
