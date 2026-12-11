@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paramount CRM v133</title>
+<title>Paramount CRM v134</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--mute:#6b7685;--line:#e2e7ef;--pri:#123b6b;--acc:#1f8a4c;--warn:#c0392b;--chip:#e8eef6}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v133<span id="szTag"></span></span></h1>
+  <div class="row"><h1>Paramount CRM <span style="font-size:11px;opacity:.7">v134<span id="szTag"></span></span></h1>
     <button id="bSync" title="Sheet se naye enquiry lao">⟳ Sync</button>
     <button id="bMenu">☰</button></div>
   <input id="search" type="search" placeholder="Naam / mobile / 120 BPM water se dhundo...">
@@ -337,7 +337,7 @@ function render(){
       ${false?`<div class="sum" style="background:#d9f2e3">✅ Follow-up ho gaya · ${Math.max(1,Math.ceil((i.fuHold-Date.now())/60000))} min mein "${esc(fName2(i.folder))}" mein chali jayegi (abhi call kar sakte ho)</div>`:""}${(tab==="fu"||tab==="ph"||dueNow(i)||tdDue(i)||NOFU.includes(i.folder))&&i.phone?`<div class="btns"><a class="wa" style="padding:10px 14px;font-size:15px" target="_blank" rel="noopener" href="${waLink(i.phone,fuText(i))}" data-fu="${i.id}">📤 Follow-up bhejo</a>${(i.quotes||[]).length?`<button data-fq="${i.id}">📎 Quotation PDF bhi bhejo</button>`:""}<button data-fs="${i.id}">⏭ 10 din baad</button></div><div class="meta">${(i.fuCount||0)?"Ab tak "+i.fuCount+" follow-up gaye":"Pehla follow-up"}</div>`:""}
       <div class="btns">
         ${i.phone?`<a class="call" href="tel:${esc(i.phone)}" data-call="${i.id}">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="${waLink(i.phone)}" data-wa="${i.id}">WhatsApp</a>`:""}
-        <button data-open="${i.id}">Khologe</button>${DOC_F.includes(i.folder)?`<button data-doc="${i.id}" style="background:#123b6b;color:#fff">📂 Papers (${docList(i).length})</button>`:""}${i.folder!=="deleted"?`<button data-qj="${i.id}" style="background:#ffe082;color:#5a3d00">📎 Quotation jodo</button>`:""}
+        <button data-open="${i.id}">Khologe</button><button data-recj="${i.id}">🎙 Recording</button>${DOC_F.includes(i.folder)?`<button data-doc="${i.id}" style="background:#123b6b;color:#fff">📂 Papers (${docList(i).length})</button>`:""}${i.folder!=="deleted"?`<button data-qj="${i.id}" style="background:#ffe082;color:#5a3d00">📎 Quotation jodo</button>`:""}
         ${i.folder!=="deleted"?`<button class="p" data-q="${i.id}">📄 Quotation</button><button data-sq="${i.id}" style="background:#6b2fb3;color:#fff">✨ Special</button>${i.size&&i.prod&&i.prod!=="common"?`<button class="g" data-qq="${i.id}">⚡ ${esc(i.size)} BPM ${({water:"Water",csd:"Soda",juice:"Juice"})[i.prod]||""} quotation</button>`:""}`:""}${!i.phone?`<button data-ph="${i.id}">📞 Number jodo</button>`:""}
         ${i.phone?`<button data-vid="${i.id}">🎥 Video</button>`:""}
       </div>
@@ -364,6 +364,7 @@ document.querySelectorAll("[data-qd]").forEach(b=>b.onclick=()=>{const[id,k]=b.d
     location.href=waLink(i.phone,txt);});
   document.querySelectorAll("[data-sz]").forEach(e=>e.onchange=()=>{const i=byId(e.dataset.sz);if(!i)return;i.size=e.value;i.sizeManual=true;save();const y=window.scrollY;render();window.scrollTo(0,y);toast("Size set");});
   document.querySelectorAll("[data-pr]").forEach(e=>e.onchange=()=>{const i=byId(e.dataset.pr);if(!i)return;i.prod=e.value;save();const y=window.scrollY;render();window.scrollTo(0,y);toast("Product set");});
+  document.querySelectorAll("[data-recj]").forEach(b=>b.onclick=()=>recJodo(b.dataset.recj));
   document.querySelectorAll("[data-call]").forEach(a=>a.addEventListener("click",()=>logCall(a.dataset.call)));
   document.querySelectorAll("[data-px]").forEach(b=>b.onclick=()=>{if(!confirm("Hamesha ke liye hata doge? Wapas nahi aayega."))return;const gone=byId(b.dataset.px);if(gone){const pn=Date.now();S.purged=S.purged||{};S.gone=S.gone||{};S.gone[gone.id]=pn;if(gone.sid)S.gone[gone.sid]=pn;if(last10(gone.phone))S.purged[last10(gone.phone)]=pn;srvPush([{id:gone.sid||gone.id,phone:gone.phone,purged:true,updated:pn}]);}S.items=S.items.filter(x=>x.id!==b.dataset.px);save();render();toast("Poora delete ho gaya");});
   document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [id,f]=b.dataset.mv.split("|");moveTo(id,f);});
@@ -476,7 +477,7 @@ function openAfterCall(id){const i=byId(id);if(!i)return;const P=S.pendCall||{id
     <input id="acD" type="date" value="${esc(i.talkOn||"")}" style="margin-top:6px"></div>
    <div id="acNoph" class="meta" style="display:none">📵 Har 10 din follow-up aata rahega.</div>
    <label style="font-size:14px;color:#123b6b"><b>3) Kya baat hui?</b></label><textarea id="acN" placeholder="jaise: 60 BPM water plant chahiye, budget 25 lakh">${esc(lc.note||"")}</textarea>
-   <div class="btns" style="margin-top:4px"><button id="acMic">🎤 Bolo</button><button class="p" id="acQ">📄 Quotation</button><button id="acSp" style="background:#6b2fb3;color:#fff">✨ Special</button><button id="acV">🎥 Video</button><button id="acR">❌ galat quotation / 🎙 recording</button></div>
+   <div class="btns" style="margin-top:4px"><button id="acMic">🎤 Bolo</button><button class="p" id="acQ">📄 Quotation</button><button id="acSp" style="background:#6b2fb3;color:#fff">✨ Special</button><button id="acV">🎥 Video</button><button id="acRec" style="background:#1f8a4c;color:#fff">🎙 Recording jodo</button><button id="acR">❌ galat quotation</button></div>
    <div style="display:none"><select id="acSz"><option value="${esc(i.size||"")}" selected></option></select><select id="acPr"><option value="${esc(i.prod||"")}" selected></option></select></div>
    <div class="btns" style="margin-top:14px"><button id="acDel" style="padding:12px 16px;font-size:15px;background:#c0392b;color:#fff">🗑 Isse kaam nahi — Delete</button></div>
    <div class="btns" style="margin-top:10px"><button id="acDone" style="padding:12px 18px;font-size:16px;background:#1f8a4c;color:#fff">✅ Ho gaya</button></div>`;
@@ -513,6 +514,7 @@ function openAfterCall(id){const i=byId(id);if(!i)return;const P=S.pendCall||{id
   $("acQ").onclick=()=>go("quote",()=>openQuote(i.id));
   $("acSp").onclick=()=>go("quote",()=>openSpecial(i.id));
   $("acV").onclick=()=>go("wa",()=>sendVideos(i));
+  $("acRec").onclick=()=>go("detail",()=>recJodo(i.id));
   $("acR").onclick=()=>go("detail",()=>{openDetail(i.id);const b=$("quoteBox");if(b)b.scrollIntoView({block:"center"});toast("Galat quotation ke aage ✕ dabao · recording ke liye + Recording jodo");});}
 
 /* ---------- files (IndexedDB: badi files ke liye) ---------- */
@@ -1176,6 +1178,7 @@ $("fImport").onchange=e=>{if(e.target.files[0])doImport(e.target.files[0]);e.tar
 load();render();bootIDB();
 if(S.sheetUrl){sync(false);setInterval(()=>sync(false),120000);}
 if(srvOk()){srvPull(false);setInterval(()=>srvPull(false),120000);setTimeout(secFix,9000);}
+function recJodo(id){openDetail(id);setTimeout(()=>{const b=$("rAdd");if(b){b.textContent="🎙 Recording file chuno";b.style.cssText="padding:14px 16px;font-size:16px;outline:3px solid var(--acc)";b.scrollIntoView({block:"center"});}toast("Hara button dabao aur call recording file chuno");},300);}
 function afterCall(){let p;try{p=JSON.parse(localStorage.getItem("pt-pending-rec")||"null");localStorage.removeItem("pt-pending-rec");}catch(e){}
   if(!p||Date.now()-p.t<4000||Date.now()-p.t>2400000||!byId(p.id))return;
   openDetail(p.id);
